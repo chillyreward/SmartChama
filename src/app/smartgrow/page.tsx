@@ -15,6 +15,7 @@ const KINDS: [string, string, string][] = [
 export default function SmartGrowPublicPage() {
   return (
     <PublicPage
+      art="/images/art/smartgrow-seedling.webp"
       title="SmartGrow"
       intro="A list of regulated places a group can put money it doesn’t need yet, with each provider’s published return range. When the group invests, an official records it in Akibora so every member can see where the money went."
     >

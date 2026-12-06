@@ -120,7 +120,7 @@ export default function NotificationsPage() {
         {loading ? (
           <div className="flex flex-col gap-2 p-2">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-16" />)}</div>
         ) : filteredNotifications.length === 0 ? (
-          <EmptyState className="px-4" title={activeTab === 'Unread' ? 'You\'re all caught up' : 'Nothing here yet'}>
+          <EmptyState art="/images/art/empty-notifications.webp" className="px-4" title={activeTab === 'Unread' ? 'You\'re all caught up' : 'Nothing here yet'}>
             Reminders before a due date, confirmed payments and group announcements show up here.
           </EmptyState>
         ) : (

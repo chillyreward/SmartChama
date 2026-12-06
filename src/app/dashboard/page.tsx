@@ -74,9 +74,12 @@ export default function Dashboard() {
     }
 
     // Use RPC function
+    // Open the group the member picked (group switcher / select-group), not just their newest one
+    let chosen: string | null = null
+    try { chosen = sessionStorage.getItem('active_chama_id') || localStorage.getItem('sc_last_chama_id') } catch {}
     const { data: dashData, error: rpcError } = await supabase.rpc(
-      'get_user_dashboard_data',
-      { p_user_id: user.id }
+      'get_member_dashboard',
+      { p_chama_id: chosen }
     )
 
     if (rpcError) {

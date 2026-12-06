@@ -19,6 +19,7 @@ const POINTS: [string, string][] = [
 export default function SecurityPage() {
   return (
     <PublicPage
+      art="/images/art/security-shield.webp"
       title="How we protect your group"
       intro="Savings groups run on trust. These are the protections Akibora has today. We’re in early access, so we’ll keep adding to this list and keep it accurate."
     >

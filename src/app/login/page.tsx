@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { getSupabaseBrowser } from '@/lib/supabase-browser'
@@ -22,6 +22,12 @@ export default function LoginPage() {
   const [mode, setMode] = useState<'password' | 'code' | 'reset'>('password')
   const [codeSent, setCodeSent] = useState(false)
   const [code, setCode] = useState('')
+
+  // Errors handed back by /auth/callback (Google sign-in)
+  useEffect(() => {
+    const e = new URLSearchParams(window.location.search).get('error')
+    if (e === 'oauth') setError('Google sign-in didn\'t finish. Try again, or sign in with your email or phone below.')
+  }, [])
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
@@ -72,6 +78,14 @@ export default function LoginPage() {
       })
       if (error) authError = error
       userId = authData.user?.id ?? null
+      // Account exists but the email was never confirmed (activation emails used to go missing).
+      // A sign-in code confirms the address and signs them in at the same time.
+      if (error && /not confirmed/i.test(error.message)) {
+        setLoading(false)
+        setMode('code')
+        if (await sendCode()) setInfo(`Your email hasn't been confirmed yet, so we sent a 6-digit code to ${identifier}. Type it below to confirm it and sign in.`)
+        return
+      }
     }
 
     if (authError || !userId) {
@@ -136,7 +150,7 @@ export default function LoginPage() {
   async function sendCode(e?: React.FormEvent) {
     e?.preventDefault()
     const address = email.trim().toLowerCase()
-    if (!address.includes('@')) { setError('Type the email address you joined with.'); return }
+    if (!address.includes('@')) { setError('Type the email address you joined with.'); return false }
     setLoading(true); setError(''); setInfo('')
     const { error: otpError } = await supabase.auth.signInWithOtp({ email: address, options: { shouldCreateUser: false } })
     setLoading(false)
@@ -149,10 +163,11 @@ export default function LoginPage() {
             ? 'A code was sent a moment ago. Wait a minute, then ask for another.'
             : 'We could not send the code. Try again in a minute.'
       )
-      return
+      return false
     }
     setCodeSent(true)
     setInfo(`We sent a 6-digit code to ${address}. It works for 10 minutes. Check spam if it isn't there.`)
+    return true
   }
 
   async function verifyCode(e: React.FormEvent) {
@@ -206,6 +221,7 @@ export default function LoginPage() {
 
   return (
     <AuthShell
+      art="/images/art/auth-welcome.webp"
       title="Welcome back"
       subtitle="Sign in with the phone number or email you joined with."
       footer={
@@ -313,7 +329,7 @@ export default function LoginPage() {
       )}
 
       <div className="mt-5">
-        <SocialSignIn next="/dashboard" disabled={loading} />
+        <SocialSignIn next="/select-group" disabled={loading} />
       </div>
 
       <p className="mt-6 text-[14px] text-ink-3">

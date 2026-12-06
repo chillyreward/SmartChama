@@ -96,6 +96,7 @@ export default function AdminLoginPage() {
 
   return (
     <AuthShell
+      art="/images/art/trust-evening.webp"
       aside="officials"
       title="Officials sign in"
       subtitle="For the people who run a group. You need an official role in at least one group."

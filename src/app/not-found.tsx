@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { ButtonLink, Logo } from '@/components/ui';
 
 export default function NotFound() {
@@ -8,6 +9,7 @@ export default function NotFound() {
       </header>
       <main className="flex-1 flex items-center justify-center px-5 pb-16">
         <div className="max-w-[460px]">
+          <Image src="/images/art/lost-path.webp" alt="" width={1024} height={1024} priority className="w-[180px] h-[180px] rounded-[28px] object-cover mb-8" />
           <p className="font-money text-[88px] leading-none text-brand">404</p>
           <h1 className="font-display text-[36px] leading-tight tracking-[-0.02em] mt-4">This page isn&apos;t here</h1>
           <p className="text-[16px] text-ink-2 mt-3 leading-relaxed">

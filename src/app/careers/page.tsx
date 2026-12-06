@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function CareersPage() {
   return (
-    <PublicPage title="We're not hiring yet." intro="Akibora is a small team building toward launch. There are no open roles right now, and we won't list jobs that don't exist.">
+    <PublicPage art="/images/art/careers-team.webp" title="We're not hiring yet." intro="Akibora is a small team building toward launch. There are no open roles right now, and we won't list jobs that don't exist.">
       <section className="max-w-[1280px] mx-auto px-5 sm:px-8 pb-24">
         <Prose>
           <p>

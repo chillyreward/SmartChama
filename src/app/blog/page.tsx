@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function NotesPage() {
   return (
-    <PublicPage title="Notes" intro="Short write-ups on what we're building and what chamas teach us along the way.">
+    <PublicPage art="/images/art/blog-cover.webp" title="Notes" intro="Short write-ups on what we're building and what chamas teach us along the way.">
       <section className="max-w-[1280px] mx-auto px-5 sm:px-8 pb-24">
         <div className="rounded-[24px] border border-dashed border-line-strong p-8 sm:p-10 max-w-[720px]">
           <h2 className="font-display text-[28px]">Nothing published yet</h2>

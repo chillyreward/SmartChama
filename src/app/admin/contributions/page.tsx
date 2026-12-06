@@ -191,7 +191,7 @@ export default function AdminContributionsPage() {
       <Panel>
         <PanelTitle>All payments</PanelTitle>
         {contributions.length === 0 ? (
-          <EmptyState title="No payments yet" action={<Button onClick={() => setShowRecordModal(true)}>Record the first one</Button>}>
+          <EmptyState art="/images/art/empty-contributions.webp" title="No payments yet" action={<Button onClick={() => setShowRecordModal(true)}>Record the first one</Button>}>
             M-Pesa payments appear here automatically. Cash payments appear once you log them.
           </EmptyState>
         ) : (

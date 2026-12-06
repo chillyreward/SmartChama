@@ -107,7 +107,7 @@ export default function GroupActivityPage() {
       <PageHeader title="Group activity" subtitle={`Payments and new members in ${group?.name || 'your group'}, newest first.`} />
       <Panel>
         {activities.length === 0 ? (
-          <EmptyState title="Nothing has happened yet">When members pay or join, it shows up here.</EmptyState>
+          <EmptyState art="/images/art/empty-notifications.webp" title="Nothing has happened yet">When members pay or join, it shows up here.</EmptyState>
         ) : (
           <ol className="relative ml-4 border-l border-line-strong/40">
             {activities.map((a) => (

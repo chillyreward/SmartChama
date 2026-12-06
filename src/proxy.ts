@@ -82,8 +82,10 @@ export async function proxy(req: NextRequest) {
       .limit(1)
 
     if (!memberships || memberships.length === 0) {
-      // Has account but no chama yet — send to admin dashboard to create one
-      return NextResponse.redirect(new URL('/admin/dashboard', req.url))
+      // Not an official of any group. Sending them to /admin/dashboard looped forever,
+      // so open the group picker: it routes members to their dashboard and people
+      // with no group yet to onboarding.
+      return NextResponse.redirect(new URL('/select-group', req.url))
     }
   }
 
@@ -92,6 +94,6 @@ export async function proxy(req: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|logo.png|.*\\.png$|.*\\.svg$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|images/|.*\\.(?:png|svg|jpg|jpeg|webp|ico|txt|xml|json|js)$).*)',
   ]
 }

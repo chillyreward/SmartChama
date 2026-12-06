@@ -246,9 +246,13 @@ export function initialsOf(name?: string | null) {
 /* ------------------------------------------------------------------ */
 /* Empty / error states                                                 */
 /* ------------------------------------------------------------------ */
-export function EmptyState({ title, children, action, className }: { title: string; children?: ReactNode; action?: ReactNode; className?: string }) {
+export function EmptyState({ title, children, action, className, art }: { title: string; children?: ReactNode; action?: ReactNode; className?: string; /** Illustration path under /images/art */ art?: string }) {
   return (
     <div className={cn('flex flex-col items-start gap-2 py-6', className)}>
+      {art && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={art} alt="" width={120} height={120} loading="lazy" decoding="async" className="w-[120px] h-[120px] rounded-[20px] object-cover mb-3" />
+      )}
       <div className="font-display text-[20px]">{title}</div>
       {children && <p className="text-[14px] text-ink-2 max-w-[48ch]">{children}</p>}
       {action && <div className="mt-2">{action}</div>}

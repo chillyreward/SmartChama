@@ -207,7 +207,7 @@ export default function TransactionsPage() {
         </div>
 
         {filteredTransactions.length === 0 ? (
-          <EmptyState title={searchQuery || filter !== 'All' ? 'Nothing matches' : 'No transactions yet'}>
+          <EmptyState art="/images/art/empty-transactions.webp" title={searchQuery || filter !== 'All' ? 'Nothing matches' : 'No transactions yet'}>
             {searchQuery || filter !== 'All' ? 'Try another search or filter.' : 'Contributions, payouts and penalties appear here as they happen.'}
           </EmptyState>
         ) : (

@@ -44,7 +44,7 @@ export default function ContactPage() {
   const mailto = `mailto:${SITE.contactEmail}?subject=${encodeURIComponent(topic + (name ? ` (from ${name})` : ''))}&body=${encodeURIComponent(message)}`;
 
   return (
-    <PublicPage title="Talk to the team." intro={<>Write to us at <a href={`mailto:${SITE.contactEmail}`} className="text-brand underline underline-offset-4">{SITE.contactEmail}</a>. We&apos;re a small team, so a reply may take a day or two.</>} cta={false}>
+    <PublicPage art="/images/art/contact-help.webp" title="Talk to the team." intro={<>Write to us at <a href={`mailto:${SITE.contactEmail}`} className="text-brand underline underline-offset-4">{SITE.contactEmail}</a>. We&apos;re a small team, so a reply may take a day or two.</>} cta={false}>
       <section className="max-w-[1280px] mx-auto px-5 sm:px-8 pb-24 grid lg:grid-cols-[1fr_1.1fr] gap-10">
         <form
           className="rounded-[24px] bg-surface border border-line p-6 sm:p-8 flex flex-col gap-5 self-start"

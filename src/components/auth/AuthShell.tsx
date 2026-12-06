@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Logo, Ticks, cn } from '@/components/ui';
@@ -15,6 +16,7 @@ export function AuthShell({
   footer,
   aside = 'ledger',
   wide,
+  art,
 }: {
   title: ReactNode;
   subtitle?: ReactNode;
@@ -22,6 +24,8 @@ export function AuthShell({
   footer?: ReactNode;
   aside?: 'ledger' | 'officials' | 'none';
   wide?: boolean;
+  /** Illustration from /public/images/art. Fills the side panel; inline above the title when there's no panel. */
+  art?: string;
 }) {
   return (
     <div className="min-h-dvh bg-page text-ink flex">
@@ -33,6 +37,9 @@ export function AuthShell({
 
         <main className="flex-1 flex items-start sm:items-center justify-center px-5 sm:px-10 pb-10 pt-4">
           <div className={cn('w-full', wide ? 'max-w-[520px]' : 'max-w-[420px]')}>
+            {art && aside === 'none' && (
+              <Image src={art} alt="" width={1024} height={1024} priority className="w-[132px] h-[132px] rounded-[24px] object-cover mb-7" />
+            )}
             <h1 className="font-display text-[34px] sm:text-[42px] leading-[1.05] tracking-[-0.02em]">{title}</h1>
             {subtitle && <p className="text-[16px] text-ink-2 mt-3 leading-relaxed">{subtitle}</p>}
             <div className="mt-8">{children}</div>
@@ -50,8 +57,14 @@ export function AuthShell({
       {aside !== 'none' && (
         <aside className="hidden lg:flex w-[46%] max-w-[680px] p-4">
           <div className="relative flex-1 rounded-[32px] bg-forest dark:bg-canopy dark:border dark:border-line text-[#EEF4EF] overflow-hidden flex flex-col justify-between p-12">
-            <div className="ak-weave absolute -right-40 -top-40 w-[520px] h-[520px] opacity-40" style={{ ['--ring-inner' as string]: '82%' }} aria-hidden="true" />
-            {aside === 'officials' ? <OfficialsAside /> : <LedgerAside />}
+            {art ? (
+              <Image src={art} alt="" fill priority sizes="(min-width: 1024px) 46vw, 0px" className="object-cover" />
+            ) : (
+              <>
+                <div className="ak-weave absolute -right-40 -top-40 w-[520px] h-[520px] opacity-40" style={{ ['--ring-inner' as string]: '82%' }} aria-hidden="true" />
+                {aside === 'officials' ? <OfficialsAside /> : <LedgerAside />}
+              </>
+            )}
           </div>
         </aside>
       )}

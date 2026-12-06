@@ -250,7 +250,7 @@ export default function ContributionsPage() {
       <Panel aria-labelledby="mine-h">
         <PanelTitle id="mine-h" action={<span className="text-[13px] text-ink-3">{myContributions.length} payments</span>}>Your payments</PanelTitle>
         {myContributions.length === 0 ? (
-          <EmptyState title="No payments yet" action={<Button onClick={() => setShowModal(true)}>Make your first contribution</Button>}>
+          <EmptyState art="/images/art/empty-contributions.webp" title="No payments yet" action={<Button onClick={() => setShowModal(true)}>Make your first contribution</Button>}>
             When you pay, the M-Pesa receipt shows here so you never need to keep the SMS.
           </EmptyState>
         ) : (

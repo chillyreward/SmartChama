@@ -231,6 +231,7 @@ function SignupForm() {
   if (pendingApproval) {
     return (
       <AuthShell
+        art="/images/art/app-pending.webp"
         aside="none"
         title="Your request is in"
         subtitle={<>The officials of <strong className="text-ink">{targetChamaName || 'the group'}</strong> need to approve you. You&apos;ll get a notification, and the group opens for you once they do.</>}
@@ -272,6 +273,7 @@ function SignupForm() {
   if (pendingConfirmation) {
     return (
       <AuthShell
+        art="/images/art/check-email.webp"
         aside="none"
         title="Check your email"
         subtitle={<>We sent a 6-digit code to <strong className="text-ink">{email.trim()}</strong>. Type it here to activate your account, and we&apos;ll finish {isAdminSignup ? 'creating your group' : 'adding you to your group'}.</>}
@@ -306,6 +308,7 @@ function SignupForm() {
     const finish = () => { setPostStep(null); setSuccess(true) }
     return (
       <AuthShell
+        art="/images/art/verify-id.webp"
         aside="none"
         wide
         title={postStep === 'phone' ? 'Verify your phone number' : 'Verify your identity'}
@@ -345,6 +348,7 @@ function SignupForm() {
   if (success && createdGroupCode) {
     return (
       <AuthShell
+        art="/images/art/success-received.webp"
         aside="none"
         title={`${groupName} is ready`}
         subtitle="Share this code with your members. They type it when they sign up, and you approve each person."
@@ -411,6 +415,7 @@ function SignupForm() {
   if (!isAdminSignup) {
     return (
       <AuthShell
+        art="/images/art/join-code.webp"
         title="Join your group"
         subtitle="Sign up with your phone number. You need the group code your chair or treasurer shared."
         footer={signInFooter}
@@ -426,6 +431,7 @@ function SignupForm() {
 
   return (
     <AuthShell
+      art="/images/art/signup-chairperson.webp"
       aside="officials"
       title={step === 1 ? 'Start a group' : 'Set up your group'}
       subtitle={step === 1

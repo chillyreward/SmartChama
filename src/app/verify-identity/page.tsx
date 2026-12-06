@@ -42,6 +42,7 @@ function VerifyIdentity() {
 
   return (
     <AuthShell
+      art="/images/art/verify-id.webp"
       aside="none"
       wide
       title="Verify your identity"

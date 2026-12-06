@@ -1,4 +1,5 @@
 import dynamic from 'next/dynamic';
+import Image from 'next/image';
 import { Receipt, History, IdCard, Vote } from 'lucide-react';
 import LandingNav from '@/components/LandingNav';
 import LandingFooter from '@/components/LandingFooter';
@@ -15,10 +16,10 @@ const SEATS: Seat[] = ['WK', 'KC', 'JO', 'NK', 'BW', 'CC', 'MN', 'PK', 'EA', 'AO
 }));
 
 const STEPS = [
-  { title: 'Create the group', body: 'Name it, set the contribution and how often it is due, and confirm your ID as the founding official.' },
-  { title: 'Invite members', body: 'Share the group code or QR. Members join with a verified phone number, and officials approve each one.' },
-  { title: 'Write your rules in', body: 'Grace period, late fine, merry-go-round order, welfare fund. The same constitution, kept by the app.' },
-  { title: 'Collect on M-Pesa', body: 'Members get a payment prompt on the due date. Every shilling is recorded the moment it is confirmed.' },
+  { art: 'step-start-group', title: 'Create the group', body: 'Name it, set the contribution and how often it is due, and confirm your ID as the founding official.' },
+  { art: 'join-code', title: 'Invite members', body: 'Share the group code or QR. Members join with a verified phone number, and officials approve each one.' },
+  { art: 'hero-chama-circle', title: 'Write your rules in', body: 'Grace period, late fine, merry-go-round order, welfare fund. The same constitution, kept by the app.' },
+  { art: 'step-members-pay', title: 'Collect on M-Pesa', body: 'Members get a payment prompt on the due date. Every shilling is recorded the moment it is confirmed.' },
 ];
 
 export default function LandingPage() {
@@ -90,6 +91,8 @@ export default function LandingPage() {
               <p className="mt-5 text-[17px] leading-relaxed text-ink-2 max-w-[42ch]">
                 Your rules, your officials, your rotation. Akibora keeps the record so the meeting can be about the group, not the arithmetic.
               </p>
+              <Image src="/images/art/step-see-together.webp" alt="" width={1024} height={1024} sizes="(min-width: 1024px) 420px, 90vw"
+                className="mt-10 w-full max-w-[420px] aspect-[4/3] object-cover rounded-[24px]" />
             </div>
             <div className="bg-forest dark:bg-canopy rounded-[28px] p-4 sm:p-8 lg:p-10">
               <FeatureAccordion />
@@ -138,6 +141,8 @@ export default function LandingPage() {
           <ol className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
             {STEPS.map((s, i) => (
               <li key={s.title} className="border-t border-line-strong pt-5">
+                <Image src={`/images/art/${s.art}.webp`} alt="" width={1024} height={1024} sizes="(min-width: 1024px) 300px, (min-width: 640px) 45vw, 90vw"
+                  className="w-full aspect-[4/3] object-cover rounded-[20px] mb-6" />
                 <span className="font-display text-[44px] leading-none text-brand">{i + 1}</span>
                 <h3 className="mt-4 text-[18px] font-semibold">{s.title}</h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{s.body}</p>

@@ -350,7 +350,7 @@ export default function MemberDashboard({
             Recent activity
           </PanelTitle>
           {txs.length === 0 ? (
-            <EmptyState title="Nothing here yet">Payments, payouts and penalties for the group will be listed here as they happen.</EmptyState>
+            <EmptyState art="/images/art/empty-transactions.webp" title="Nothing here yet">Payments, payouts and penalties for the group will be listed here as they happen.</EmptyState>
           ) : (
             <div className="overflow-x-auto mt-3 -mx-2">
               <table className="w-full min-w-[560px] text-[14px]">

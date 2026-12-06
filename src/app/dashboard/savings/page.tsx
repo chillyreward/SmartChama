@@ -123,7 +123,7 @@ export default function SavingsPage() {
       <Panel aria-labelledby="all-h">
         <PanelTitle id="all-h" action={<span className="text-[13px] text-ink-3">{rows.length} records</span>}>Every payment</PanelTitle>
         {rows.length === 0 ? (
-          <EmptyState title="No payments yet">Your first contribution will appear here with its M-Pesa receipt.</EmptyState>
+          <EmptyState art="/images/art/empty-contributions.webp" title="No payments yet">Your first contribution will appear here with its M-Pesa receipt.</EmptyState>
         ) : (
           <TableWrap className="mt-3">
             <table className={cn(tableClass, 'min-w-[560px]')}>

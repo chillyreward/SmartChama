@@ -17,6 +17,7 @@ const PRINCIPLES = [
 export default function AboutPage() {
   return (
     <PublicPage
+      art="/images/art/about-groups.webp"
       title="We're building the notebook every chama deserves."
       intro="Akibora keeps a savings group's contributions, merry-go-round, welfare fund and investments in one shared record, paid over M-Pesa and visible to every member."
     >

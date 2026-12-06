@@ -5,7 +5,7 @@ import { NextResponse } from 'next/server'
 // ?next=//evil.com can't bounce a freshly signed-in user to another site.
 function safeNextPath(next: string | null): string {
   if (!next || !next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) {
-    return '/dashboard'
+    return '/select-group'
   }
   return next
 }

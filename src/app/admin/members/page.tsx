@@ -346,7 +346,7 @@ export default function AdminMembersPage() {
         </div>
 
         {rows.length === 0 ? (
-          <EmptyState title="No one here">Try another filter, or invite members with the group code.</EmptyState>
+          <EmptyState art="/images/art/empty-members.webp" title="No one here">Try another filter, or invite members with the group code.</EmptyState>
         ) : (
           <TableWrap className="mt-4">
             <table className={cn(tableClass, 'min-w-[760px]')}>

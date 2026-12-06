@@ -223,7 +223,7 @@ export default function AdminDashboardPage({
             </ul>
           </div>
           {active.length === 0 ? (
-            <EmptyState title="No members yet">Share the group code. As people join and pay, this grid fills in.</EmptyState>
+            <EmptyState art="/images/art/empty-members.webp" title="No members yet">Share the group code. As people join and pay, this grid fills in.</EmptyState>
           ) : (
             <div className="overflow-x-auto mt-4">
               <table className="w-full min-w-[620px] border-separate border-spacing-[5px] -mx-[5px] text-[13px]">
@@ -294,7 +294,7 @@ export default function AdminDashboardPage({
         <Panel aria-labelledby="rot-h" className="min-w-0">
           <PanelTitle id="rot-h" action={<Link href="/admin/merry-go-round" className="text-[14px] text-brand hover:underline">{rounds ? 'Manage' : 'Start one'}</Link>}>Merry-go-round</PanelTitle>
           {!rounds || rounds.list.length === 0 ? (
-            <EmptyState title="No round running">Start a merry-go-round to set who receives the pot each round.</EmptyState>
+            <EmptyState art="/images/art/empty-rotation.webp" title="No round running">Start a merry-go-round to set who receives the pot each round.</EmptyState>
           ) : (
             <div className="overflow-x-auto mt-4">
               <ol className="grid gap-1.5 min-w-[720px]" style={{ gridTemplateColumns: `repeat(${rounds.list.length}, minmax(84px, 1fr))` }}>

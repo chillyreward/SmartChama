@@ -90,7 +90,7 @@ export default function AdminWelfarePage() {
       <Panel>
         <PanelTitle>Requests</PanelTitle>
         {sorted.length === 0 ? (
-          <EmptyState title="No requests yet">When a member asks the fund for help, it appears here for officials to decide.</EmptyState>
+          <EmptyState art="/images/art/empty-welfare.webp" title="No requests yet">When a member asks the fund for help, it appears here for officials to decide.</EmptyState>
         ) : (
           <ul className="mt-3 flex flex-col gap-3">
             {sorted.map((c) => {

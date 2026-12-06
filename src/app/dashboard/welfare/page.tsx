@@ -127,7 +127,7 @@ export default function MemberWelfarePage() {
       <Panel aria-labelledby="claims-h">
         <PanelTitle id="claims-h">Your requests</PanelTitle>
         {claims.length === 0 ? (
-          <EmptyState title="You haven't asked for help yet" action={<Button variant="outline" onClick={() => setShowClaimModal(true)}>Ask for help</Button>}>
+          <EmptyState art="/images/art/empty-welfare.webp" title="You haven't asked for help yet" action={<Button variant="outline" onClick={() => setShowClaimModal(true)}>Ask for help</Button>}>
             If something happens, request support here. Your officials see it straight away.
           </EmptyState>
         ) : (
