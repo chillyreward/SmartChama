@@ -52,11 +52,15 @@ export async function POST(request: Request) {
       .eq('id', user.id)
       .maybeSingle();
 
-    const profilePatch: Record<string, unknown> = { id: user.id, email: user.email ?? null };
-    if (!profile?.full_name) {
-      profilePatch.full_name =
-        full_name || user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'User';
-    }
+    // Always send full_name: an upsert is checked as an INSERT first, so leaving the
+    // NOT NULL column out failed with "null value in column full_name" whenever the
+    // profile already existed.
+    const typedName = typeof full_name === 'string' ? full_name.trim() : '';
+    const profilePatch: Record<string, unknown> = {
+      id: user.id,
+      email: user.email ?? null,
+      full_name: profile?.full_name || typedName || user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'Member',
+    };
     // Phone numbers are added only through SMS verification (/api/phone/*)
 
     const { error: profileError } = await supabase

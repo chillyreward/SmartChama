@@ -22,7 +22,9 @@ function SignupForm() {
   // Determine role from URL param
   // /signup?role=admin → admin flow
   // /signup?role=member → member flow
-  const urlRole = searchParams.get('role') || 'member'
+  const roleParam = searchParams.get('role')
+  // A group code in the link means they're joining; otherwise ask first
+  const urlRole = roleParam || (searchParams.get('code') || searchParams.get('token') ? 'member' : null)
   const isAdminSignup = urlRole === 'admin'
 
   const [step, setStep] = useState<1 | 2>(1)
@@ -84,7 +86,14 @@ function SignupForm() {
       setError("The passwords don't match.")
       return
     }
-    setStep(2)
+    // New order: account → confirm email → confirm phone → group → identity.
+    // Create the account now so the email code comes before any group details.
+    setLoading(true)
+    const account = await createAccount()
+    setLoading(false)
+    if (!account) return
+    if (account.hasSession) setPostStep('phone')
+    else setPendingConfirmation(true)
   }
 
   // Supabase only returns a session from signUp when email confirmation is off.
@@ -100,7 +109,7 @@ function SignupForm() {
           // The group set up on this form. With email confirmation on, the
           // confirmation link can open on another device, so onboarding reads
           // it from here as well as from localStorage.
-          pending_group: pendingGroup()
+          pending_group: groupName.trim() ? pendingGroup() : null
         },
         emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding`
       }
@@ -164,18 +173,6 @@ function SignupForm() {
     setLoading(true)
 
     try {
-      const account = await createAccount()
-      if (!account) { setLoading(false); return }
-
-      if (!account.hasSession) {
-        try {
-          localStorage.setItem('sc_pending_group', JSON.stringify(pendingGroup()))
-        } catch {}
-        setPendingConfirmation(true)
-        setLoading(false)
-        return
-      }
-
       const res = await fetch('/api/chamas/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -191,15 +188,14 @@ function SignupForm() {
 
       if (!res.ok) {
         // The account exists now; onboarding lets them retry creating the group
-        setError(data.error || 'Account created but group setup failed.')
+        setError(data.error || 'The group could not be created. Check the details and try again.')
         setLoading(false)
-        router.push('/onboarding')
         return
       }
 
       rememberActiveChama(data.chama_id)
       setCreatedGroupCode(data.group_code)
-      setPostStep('phone')
+      setPostStep('identity')
       setLoading(false)
 
     } catch (err: any) {
@@ -257,8 +253,11 @@ function SignupForm() {
       setCodeMsg({ tone: 'danger', text: 'That code is wrong or has expired. Check it, or send a new one.' })
       return
     }
-    // Signed in: onboarding picks up the group they described and finishes setting it up
-    router.push('/onboarding')
+    // Email confirmed and signed in: next, the phone number
+    setPendingConfirmation(false)
+    setCodeBusy(false)
+    if (isAdminSignup) setPostStep('phone')
+    else router.push('/onboarding')
   }
 
   async function resendSignupCode() {
@@ -276,8 +275,9 @@ function SignupForm() {
         art="/images/art/check-email.webp"
         aside="none"
         title="Check your email"
-        subtitle={<>We sent a 6-digit code to <strong className="text-ink">{email.trim()}</strong>. Type it here to activate your account, and we&apos;ll finish {isAdminSignup ? 'creating your group' : 'adding you to your group'}.</>}
+        subtitle={<>We sent a 6-digit code to <strong className="text-ink">{email.trim()}</strong>. Type it here to confirm your email.</>}
       >
+        {isAdminSignup && <StepDots step={2} total={5} />}
         {codeMsg && <Notice tone={codeMsg.tone} className="mb-5">{codeMsg.text}</Notice>}
         <form onSubmit={confirmWithCode} className="space-y-5">
           <Field label="6-digit code">
@@ -289,7 +289,7 @@ function SignupForm() {
             />
           </Field>
           <Button type="submit" size="lg" disabled={codeBusy || signupCode.length < 6} className="w-full">
-            {codeBusy ? 'Checking…' : 'Activate my account'}
+            {codeBusy ? 'Checking…' : 'Confirm my email'}
           </Button>
         </form>
         <Panel tone="sage" className="flex gap-4 items-start mt-6">
@@ -303,7 +303,7 @@ function SignupForm() {
     )
   }
 
-  // Steps 3 and 4 for officials: phone and identity, after the group exists
+  // Step 3 (phone, before the group) and step 5 (identity, after it)
   if (postStep) {
     const finish = () => { setPostStep(null); setSuccess(true) }
     return (
@@ -313,15 +313,15 @@ function SignupForm() {
         wide
         title={postStep === 'phone' ? 'Verify your phone number' : 'Verify your identity'}
         subtitle={postStep === 'phone'
-          ? "We'll text you a code. Your number is used for M-Pesa prompts, SMS sign-in and USSD."
+          ? "We'll text you a 6-digit code. This number is used for M-Pesa prompts, SMS sign-in and USSD."
           : 'Your ID number, a photo of your national ID or passport, and a live selfie. Withdrawals and investments open once you are verified.'}
       >
-        <StepDots step={postStep === 'phone' ? 3 : 4} total={4} note={`${groupName} is created`} />
+        <StepDots step={postStep === 'phone' ? 3 : 5} total={5} note={postStep === 'identity' ? `${groupName} is created` : undefined} />
         {postStep === 'phone' ? (
           <Panel>
             <PhoneVerification
               currentPhone={verifiedPhone || null}
-              onVerified={(p) => { setVerifiedPhone(p); setPostStep('identity') }}
+              onVerified={(p) => { setVerifiedPhone(p); setPostStep(null); setStep(2) }}
               label="M-Pesa phone number"
             />
           </Panel>
@@ -333,13 +333,15 @@ function SignupForm() {
         ) : (
           <KycVerification onDone={(o) => { if (o.status === 'rejected') return; setKycMessage(o.message) }} />
         )}
-        <button
-          type="button"
-          onClick={() => (postStep === 'phone' ? setPostStep('identity') : finish())}
-          className="block mx-auto mt-5 text-[14px] text-ink-2 underline underline-offset-4 hover:text-ink"
-        >
-          {postStep === 'phone' ? 'Skip for now' : 'Do this later'}
-        </button>
+        {postStep === 'identity' && (
+          <button
+            type="button"
+            onClick={finish}
+            className="block mx-auto mt-5 text-[14px] text-ink-2 underline underline-offset-4 hover:text-ink"
+          >
+            Do this later
+          </button>
+        )}
       </AuthShell>
     )
   }
@@ -412,6 +414,24 @@ function SignupForm() {
     </>
   )
 
+  if (!urlRole) {
+    return (
+      <AuthShell art="/images/art/hero-chama-circle.webp" title="Welcome to Akibora" subtitle="What would you like to do?" footer={signInFooter}>
+        <div className="grid gap-3">
+          {[
+            { href: '/signup?role=admin', t: 'Start a new group', b: "You're the chair, treasurer or secretary setting your chama up. You'll get a group code to share." },
+            { href: '/signup?role=member', t: 'Join my group', b: 'Your chama is already on Akibora and an official gave you the group code.' },
+          ].map((o) => (
+            <Link key={o.href} href={o.href} className="block rounded-[22px] border border-line-strong bg-surface p-5 hover:border-brand hover:bg-surface-2 transition-colors">
+              <span className="block font-display text-[22px]">{o.t}</span>
+              <span className="block text-[15px] text-ink-2 mt-1.5 leading-relaxed">{o.b}</span>
+            </Link>
+          ))}
+        </div>
+      </AuthShell>
+    )
+  }
+
   if (!isAdminSignup) {
     return (
       <AuthShell
@@ -435,12 +455,12 @@ function SignupForm() {
       aside="officials"
       title={step === 1 ? 'Start a group' : 'Set up your group'}
       subtitle={step === 1
-        ? 'You will be the first official. You can hand roles to others later.'
+        ? 'First your account. We confirm your email and phone, then you set up the group. You will be its first official.'
         : 'Members join with the code you get at the end. You can change these rules later.'}
       footer={signInFooter}
     >
       {switcher}
-      <StepDots step={step} total={4} />
+      <StepDots step={step === 1 ? 1 : 4} total={5} />
 
       {error && <Notice tone="danger" className="mb-5">{error}</Notice>}
       {existingAccount && (
@@ -481,8 +501,8 @@ function SignupForm() {
           <Field label="Type it again" error={confirmPassword && confirmPassword !== password ? "The passwords don't match yet." : undefined}>
             <input type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} autoComplete="new-password" className={inputClass} />
           </Field>
-          <Button type="submit" size="lg" className="w-full">Continue</Button>
-          <SocialSignIn next="/onboarding" disabled={loading} />
+          <Button type="submit" size="lg" className="w-full" disabled={loading}>{loading ? 'Creating your account…' : 'Continue'}</Button>
+          <SocialSignIn next="/onboarding?intent=create" disabled={loading} />
         </form>
       )}
 
@@ -502,7 +522,6 @@ function SignupForm() {
             <ContributionSchedulePicker value={schedule} onChange={setSchedule} />
           </div>
           <div className="flex gap-3 pt-1">
-            <Button variant="outline" size="lg" onClick={() => setStep(1)}>Back</Button>
             <Button
               size="lg"
               className="flex-1"
@@ -519,7 +538,7 @@ function SignupForm() {
 }
 
 function StepDots({ step, total, note }: { step: number; total: number; note?: string }) {
-  const names = ['Account', 'Group', 'Phone', 'Identity']
+  const names = ['Account', 'Email', 'Phone', 'Group', 'Identity']
   return (
     <div className="mb-7">
       <ol className="flex gap-1.5" aria-label={`Step ${step} of ${total}`}>
