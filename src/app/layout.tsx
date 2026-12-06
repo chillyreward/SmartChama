@@ -37,7 +37,7 @@ const jetbrains = localFont({
   display: "swap",
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://smart-chama10.vercel.app';
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.smartchama.tech';
 
 export const viewport: Viewport = {
   width: 'device-width',
