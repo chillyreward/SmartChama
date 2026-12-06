@@ -1,18 +1,19 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>Confirm your email</title></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>Activate your account</title></head>
 <body style="margin:0;padding:0;background:#E4EEE6;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;">One tap to confirm your email and finish setting up Akibora.</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">{{ .Token }} is your Akibora code. It works for 10 minutes.</div>
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#E4EEE6;">
 <tr><td align="center" style="padding:32px 16px;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;">
     <tr><td style="padding:0 4px 18px 4px;font-family:Georgia,'Times New Roman',serif;font-size:26px;color:#0E1F18;letter-spacing:-0.5px;">akibora</td></tr>
     <tr><td style="background:#FFFFFF;border-radius:24px;padding:32px 28px;font-family:Helvetica,Arial,sans-serif;color:#0E1F18;">
-      <h1 style="margin:0 0 12px 0;font-family:Georgia,'Times New Roman',serif;font-weight:normal;font-size:28px;line-height:1.2;color:#0E1F18;">Confirm your email</h1>
-      <p style="margin:0 0 24px 0;font-size:16px;line-height:1.55;color:#3C5A4A;">Tap the button to confirm this is your email. Then you can set up or join your group.</p>
-      <table role="presentation" cellspacing="0" cellpadding="0"><tr><td style="background:#1F6B4A;border-radius:999px;">
-        <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 26px;font-family:Helvetica,Arial,sans-serif;font-size:16px;font-weight:bold;color:#FFFFFF;text-decoration:none;">Confirm my email</a>
+      <h1 style="margin:0 0 12px 0;font-family:Georgia,'Times New Roman',serif;font-weight:normal;font-size:28px;line-height:1.2;color:#0E1F18;">Activate your account</h1>
+      <p style="margin:0 0 24px 0;font-size:16px;line-height:1.55;color:#3C5A4A;">Type this code on the Akibora screen that asked for it. It works for 10 minutes.</p>
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="background:#0E1F18;border-radius:18px;padding:22px 12px;">
+        <div style="font-family:Helvetica,Arial,sans-serif;font-size:13px;color:#A9C2B3;margin-bottom:8px;">Your activation code</div>
+        <div style="font-family:'Courier New',Courier,monospace;font-size:38px;font-weight:bold;letter-spacing:10px;color:#7CE3A6;">{{ .Token }}</div>
       </td></tr></table>
-      <p style="margin:24px 0 0 0;font-size:14px;line-height:1.5;color:#6A8576;">Didn't sign up for Akibora? Ignore this email and no account will be created.</p>
+      <p style="margin:24px 0 0 0;font-size:14px;line-height:1.5;color:#6A8576;">Didn't sign up for Akibora? Ignore this email and no account will be created. <br><br>On the phone you signed up on? You can also <a href="{{ .ConfirmationURL }}" style="color:#1F6B4A;">tap here to activate instead</a>.</p>
     </td></tr>
     <tr><td style="padding:18px 4px 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:1.5;color:#6A8576;">
       Akibora keeps your chama's money in one record every member can see.<br>

@@ -19,7 +19,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   // 'password' (default) or 'code': a 6-digit sign-in code sent by email
-  const [mode, setMode] = useState<'password' | 'code'>('password')
+  const [mode, setMode] = useState<'password' | 'code' | 'reset'>('password')
   const [codeSent, setCodeSent] = useState(false)
   const [code, setCode] = useState('')
 
@@ -169,23 +169,40 @@ export default function LoginPage() {
     await goToGroup(data.user.id)
   }
 
+  // Forgot password: email a 6-digit code, then choose a new password on /reset-password
   async function handleForgotPassword() {
     setInfo('')
     if (!email.trim() || !email.includes('@')) {
-      setError('Type your email address above first. Reset links are sent by email. If you signed up with a phone number only, ask your group treasurer to help.')
+      setError('Type your email address above first. Reset codes are sent by email. If you signed up with a phone number only, ask your group treasurer to help.')
       return
     }
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(
-      email.trim(),
-      { redirectTo: `${window.location.origin}/auth/callback?next=/reset-password` }
-    )
+    setLoading(true); setError('')
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: `${window.location.origin}/auth/callback?next=/reset-password` })
+    setLoading(false)
     if (resetError) {
-      setError('Could not send the reset link. Check the address and try again.')
+      setError(resetError.message.toLowerCase().includes('second')
+        ? 'A code was sent a moment ago. Wait a minute, then ask for another.'
+        : 'Could not send the reset code. Check the address and try again.')
       return
     }
-    setError('')
-    setInfo(`If ${email.trim()} has an account, a reset link is on its way. Check your inbox and spam folder.`)
+    setMode('reset'); setCodeSent(true); setCode('')
+    setInfo(`If ${email.trim()} has an account, a 6-digit code is on its way. Check your inbox and spam folder.`)
   }
+
+  async function verifyResetCode(e: React.FormEvent) {
+    e.preventDefault()
+    const token = code.replace(/\D/g, '')
+    if (token.length < 6) { setError('Type the 6-digit code from the email.'); return }
+    setLoading(true); setError('')
+    const { error: vError } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token, type: 'recovery' })
+    if (vError) {
+      setLoading(false)
+      setError('That code is wrong or has expired. Check it, or send a new one.')
+      return
+    }
+    router.push('/reset-password')
+  }
+
 
   return (
     <AuthShell
@@ -203,7 +220,7 @@ export default function LoginPage() {
       {error && <Notice tone="danger" className="mb-5">{error}</Notice>}
       {info && <Notice tone="ok" className="mb-5">{info}</Notice>}
 
-      <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-raised mb-6" role="tablist" aria-label="How to sign in">
+      {mode !== 'reset' && <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-raised mb-6" role="tablist" aria-label="How to sign in">
         {([['password', 'Password'], ['code', 'Email me a code']] as const).map(([m, label]) => (
           <button
             key={m}
@@ -216,9 +233,26 @@ export default function LoginPage() {
             {label}
           </button>
         ))}
-      </div>
+      </div>}
 
-      {mode === 'password' ? (
+      {mode === 'reset' ? (
+        <form onSubmit={verifyResetCode} className="space-y-5">
+          <p className="text-[15px] text-ink-2">Type the code we emailed to <strong className="text-ink">{email.trim()}</strong>. Then you can choose a new password.</p>
+          <Field label="6-digit code">
+            <input
+              type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus
+              value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              placeholder="123456" required
+              className={`${inputClass} font-money text-[24px] tracking-[0.4em] text-center`}
+            />
+          </Field>
+          <Button type="submit" size="lg" disabled={loading || code.length < 6} className="w-full">{loading ? 'Checking…' : 'Continue'}</Button>
+          <div className="flex justify-between gap-3 text-[14px]">
+            <button type="button" onClick={() => { setMode('password'); setCode(''); setInfo(''); setError('') }} className="text-ink-2 hover:text-ink underline-offset-4 hover:underline">Back to sign in</button>
+            <button type="button" onClick={handleForgotPassword} disabled={loading} className="font-medium text-brand underline-offset-4 hover:underline">Send a new code</button>
+          </div>
+        </form>
+      ) : mode === 'password' ? (
       <form onSubmit={handleLogin} className="space-y-5">
         <Field label="Phone number or email">
           <input

@@ -55,6 +55,9 @@ function SignupForm() {
   const [verifiedPhone, setVerifiedPhone] = useState('')
   const [kycMessage, setKycMessage] = useState('')
   const [pendingConfirmation, setPendingConfirmation] = useState(false)
+  const [signupCode, setSignupCode] = useState('')
+  const [codeBusy, setCodeBusy] = useState(false)
+  const [codeMsg, setCodeMsg] = useState<{ tone: 'ok' | 'danger'; text: string } | null>(null)
   // Group-code joins wait for an official to approve the request
   const [pendingApproval, setPendingApproval] = useState(false)
   const [targetChamaName, setTargetChamaName] = useState('')
@@ -241,19 +244,59 @@ function SignupForm() {
     )
   }
 
-  // Shown when Supabase requires email confirmation
+  // Shown when Supabase requires email confirmation: type the 6-digit code from the email
+  async function confirmWithCode(e: React.FormEvent) {
+    e.preventDefault()
+    const token = signupCode.replace(/\D/g, '')
+    if (token.length < 6) { setCodeMsg({ tone: 'danger', text: 'Type the 6-digit code from the email.' }); return }
+    setCodeBusy(true); setCodeMsg(null)
+    const { data, error: vError } = await supabase.auth.verifyOtp({ email: email.trim(), token, type: 'signup' })
+    if (vError || !data.session) {
+      setCodeBusy(false)
+      setCodeMsg({ tone: 'danger', text: 'That code is wrong or has expired. Check it, or send a new one.' })
+      return
+    }
+    // Signed in: onboarding picks up the group they described and finishes setting it up
+    router.push('/onboarding')
+  }
+
+  async function resendSignupCode() {
+    setCodeBusy(true); setCodeMsg(null)
+    const { error: rError } = await supabase.auth.resend({ type: 'signup', email: email.trim() })
+    setCodeBusy(false)
+    setCodeMsg(rError
+      ? { tone: 'danger', text: rError.message.toLowerCase().includes('second') ? 'Wait a minute, then ask for another code.' : 'We could not send a new code. Try again in a minute.' }
+      : { tone: 'ok', text: 'A new code is on its way.' })
+  }
+
   if (pendingConfirmation) {
     return (
       <AuthShell
         aside="none"
         title="Check your email"
-        subtitle={<>We sent a link to <strong className="text-ink">{email.trim()}</strong>. Open it to activate your account, and we&apos;ll finish {isAdminSignup ? 'creating your group' : 'adding you to your group'}.</>}
+        subtitle={<>We sent a 6-digit code to <strong className="text-ink">{email.trim()}</strong>. Type it here to activate your account, and we&apos;ll finish {isAdminSignup ? 'creating your group' : 'adding you to your group'}.</>}
       >
-        <Panel tone="sage" className="flex gap-4 items-start">
+        {codeMsg && <Notice tone={codeMsg.tone} className="mb-5">{codeMsg.text}</Notice>}
+        <form onSubmit={confirmWithCode} className="space-y-5">
+          <Field label="6-digit code">
+            <input
+              type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus
+              value={signupCode} onChange={e => setSignupCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              placeholder="123456" required
+              className={`${inputClass} font-money text-[24px] tracking-[0.4em] text-center`}
+            />
+          </Field>
+          <Button type="submit" size="lg" disabled={codeBusy || signupCode.length < 6} className="w-full">
+            {codeBusy ? 'Checking…' : 'Activate my account'}
+          </Button>
+        </form>
+        <Panel tone="sage" className="flex gap-4 items-start mt-6">
           <MailCheck className="shrink-0 mt-0.5" size={22} />
-          <p className="text-[15px] leading-relaxed">The link can open on any device. Nothing there? Look in spam, or wait a minute before trying again.</p>
+          <p className="text-[15px] leading-relaxed">
+            The code works for 10 minutes. Nothing there? Look in spam, or{' '}
+            <button type="button" onClick={resendSignupCode} disabled={codeBusy} className="font-semibold underline underline-offset-4">send a new code</button>.
+          </p>
         </Panel>
-        <ButtonLink href="/login" variant="outline" size="lg" className="w-full mt-6">Go to sign in</ButtonLink>
       </AuthShell>
     )
   }
