@@ -18,6 +18,10 @@ export default function LoginPage() {
   const [lockedUntil, setLockedUntil] = useState<number | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  // 'password' (default) or 'code': a 6-digit sign-in code sent by email
+  const [mode, setMode] = useState<'password' | 'code'>('password')
+  const [codeSent, setCodeSent] = useState(false)
+  const [code, setCode] = useState('')
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
@@ -88,6 +92,11 @@ export default function LoginPage() {
       return
     }
 
+    await goToGroup(userId)
+  }
+
+  // After any successful sign-in: open the right group, or onboarding if there isn't one
+  async function goToGroup(userId: string) {
     const { data: memberships } = await supabase
       .from('chama_memberships')
       .select(`
@@ -124,6 +133,42 @@ export default function LoginPage() {
     router.push(isAdmin ? '/admin/dashboard' : '/dashboard')
   }
 
+  async function sendCode(e?: React.FormEvent) {
+    e?.preventDefault()
+    const address = email.trim().toLowerCase()
+    if (!address.includes('@')) { setError('Type the email address you joined with.'); return }
+    setLoading(true); setError(''); setInfo('')
+    const { error: otpError } = await supabase.auth.signInWithOtp({ email: address, options: { shouldCreateUser: false } })
+    setLoading(false)
+    if (otpError) {
+      const m = otpError.message.toLowerCase()
+      setError(
+        m.includes('signups not allowed') || m.includes('not found')
+          ? 'There is no Akibora account with that email. Create one first, or sign in with your phone number.'
+          : m.includes('rate') || m.includes('seconds')
+            ? 'A code was sent a moment ago. Wait a minute, then ask for another.'
+            : 'We could not send the code. Try again in a minute.'
+      )
+      return
+    }
+    setCodeSent(true)
+    setInfo(`We sent a 6-digit code to ${address}. It works for 10 minutes. Check spam if it isn't there.`)
+  }
+
+  async function verifyCode(e: React.FormEvent) {
+    e.preventDefault()
+    const token = code.replace(/\D/g, '')
+    if (token.length < 6) { setError('Type the 6-digit code from the email.'); return }
+    setLoading(true); setError('')
+    const { data, error: vError } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token, type: 'email' })
+    if (vError || !data.user) {
+      setLoading(false)
+      setError('That code is wrong or has expired. Check it, or send a new one.')
+      return
+    }
+    await goToGroup(data.user.id)
+  }
+
   async function handleForgotPassword() {
     setInfo('')
     if (!email.trim() || !email.includes('@')) {
@@ -158,6 +203,22 @@ export default function LoginPage() {
       {error && <Notice tone="danger" className="mb-5">{error}</Notice>}
       {info && <Notice tone="ok" className="mb-5">{info}</Notice>}
 
+      <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-raised mb-6" role="tablist" aria-label="How to sign in">
+        {([['password', 'Password'], ['code', 'Email me a code']] as const).map(([m, label]) => (
+          <button
+            key={m}
+            type="button"
+            role="tab"
+            aria-selected={mode === m}
+            onClick={() => { setMode(m); setError(''); setInfo(''); setCodeSent(false); setCode('') }}
+            className={`h-10 rounded-full text-[14px] font-semibold transition-colors ${mode === m ? 'bg-surface text-ink shadow-sm' : 'text-ink-2 hover:text-ink'}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {mode === 'password' ? (
       <form onSubmit={handleLogin} className="space-y-5">
         <Field label="Phone number or email">
           <input
@@ -192,6 +253,30 @@ export default function LoginPage() {
           {loading ? 'Signing in…' : 'Sign in'}
         </Button>
       </form>
+      ) : !codeSent ? (
+        <form onSubmit={sendCode} className="space-y-5">
+          <Field label="Email" hint="We'll email you a 6-digit code. No password needed.">
+            <input type="email" inputMode="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required className={inputClass} />
+          </Field>
+          <Button type="submit" size="lg" disabled={loading} className="w-full">{loading ? 'Sending…' : 'Send me a code'}</Button>
+        </form>
+      ) : (
+        <form onSubmit={verifyCode} className="space-y-5">
+          <Field label="6-digit code">
+            <input
+              type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus
+              value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              placeholder="123456" required
+              className={`${inputClass} font-money text-[24px] tracking-[0.4em] text-center`}
+            />
+          </Field>
+          <Button type="submit" size="lg" disabled={loading || code.length < 6} className="w-full">{loading ? 'Checking…' : 'Sign in'}</Button>
+          <div className="flex justify-between gap-3 text-[14px]">
+            <button type="button" onClick={() => { setCodeSent(false); setCode(''); setInfo('') }} className="text-ink-2 hover:text-ink underline-offset-4 hover:underline">Use a different email</button>
+            <button type="button" onClick={() => sendCode()} disabled={loading} className="font-medium text-brand underline-offset-4 hover:underline">Send a new code</button>
+          </div>
+        </form>
+      )}
 
       <div className="mt-5">
         <SocialSignIn next="/dashboard" disabled={loading} />

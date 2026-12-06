@@ -2,8 +2,8 @@
 // Set NEXT_PUBLIC_CONTACT_EMAIL in Vercel once the team has a real inbox.
 export const SITE = {
   name: 'Akibora',
-  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://smartchama.vercel.app',
-  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'hello@akibora.co.ke',
+  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://smart-chama10.vercel.app',
+  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'akibora.chama@gmail.com',
   // Where things honestly stand. Used by the landing page, About and Careers.
   stage: 'early-access' as const,
   hackathon: 'Built for a hackathon, which the team won. Now being turned into a product.',

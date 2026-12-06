@@ -10,6 +10,7 @@ import { InstallPrompt } from "@/components/InstallPrompt";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { FeedbackHost } from "@/components/ui/Feedback";
 import LoadingScreen from "@/components/LoadingScreen";
+import Script from "next/script";
 
 const ChatBot = dynamic(() => import('@/components/ChatBot').then(mod => ({ default: mod.ChatBot })));
 
@@ -36,7 +37,7 @@ const jetbrains = localFont({
   display: "swap",
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://smartchama.vercel.app';
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://smart-chama10.vercel.app';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -54,9 +55,11 @@ export const metadata: Metadata = {
     template: '%s | Akibora'
   },
   description: 'Akibora keeps a chama\'s contributions, merry-go-round and welfare fund in one shared record, paid over M-Pesa.',
-  alternates: {
-    canonical: SITE_URL,
-  },
+  metadataBase: new URL(SITE_URL),
+  // Search Console ownership tag (HTML-tag method; no domain access needed)
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } }
+    : {}),
   manifest: '/site.webmanifest',
   appleWebApp: {
     capable: true,
@@ -145,6 +148,14 @@ export default function RootLayout({
             </ThemeProvider>
           </AuthProvider>
         </LanguageProvider>
+        {process.env.NEXT_PUBLIC_GA_ID && (
+          <>
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_ID}`} strategy="afterInteractive" />
+            <Script id="ga4" strategy="afterInteractive">
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${process.env.NEXT_PUBLIC_GA_ID}',{anonymize_ip:true});`}
+            </Script>
+          </>
+        )}
       </body>
     </html>
   );

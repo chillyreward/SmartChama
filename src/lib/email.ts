@@ -1,8 +1,26 @@
-// Sends transactional email through Resend's HTTP API (no SDK needed).
-// Set RESEND_API_KEY and EMAIL_FROM (e.g. "Akibora <hello@mail.akibora.co.ke>")
-// in Vercel. Without a key, emails are logged in development and skipped in
+// Sends transactional email (receipts, invites, group codes).
+// Either:
+//  - Gmail SMTP (free, no domain needed): SMTP_USER=akibora.chama@gmail.com,
+//    SMTP_PASS=<16-character Gmail app password>. About 500 emails a day.
+//  - or Resend: RESEND_API_KEY and EMAIL_FROM, once Akibora has its own domain.
+// With neither set, emails are logged in development and skipped in
 // production, so nothing else breaks.
+import nodemailer from 'nodemailer'
 import { SITE } from '@/lib/site'
+
+let smtp: nodemailer.Transporter | null = null
+function gmail() {
+  const user = process.env.SMTP_USER
+  const pass = process.env.SMTP_PASS
+  if (!user || !pass) return null
+  smtp ??= nodemailer.createTransport({
+    host: process.env.SMTP_HOST || 'smtp.gmail.com',
+    port: Number(process.env.SMTP_PORT || 465),
+    secure: Number(process.env.SMTP_PORT || 465) === 465,
+    auth: { user, pass: pass.replace(/\s/g, '') },
+  })
+  return smtp
+}
 
 export type EmailResult = { sent: boolean; skipped?: string; id?: string }
 
@@ -14,10 +32,24 @@ export function isDeliverable(email?: string | null): email is string {
 export async function sendEmail(to: string, subject: string, html: string, text: string): Promise<EmailResult> {
   if (!isDeliverable(to)) return { sent: false, skipped: 'no deliverable address' }
   const key = process.env.RESEND_API_KEY
+  const mailer = key ? null : gmail()
+  if (mailer) {
+    try {
+      const info = await mailer.sendMail({
+        from: `Akibora <${process.env.SMTP_USER}>`,
+        to, subject, html, text,
+        replyTo: SITE.contactEmail,
+      })
+      return { sent: true, id: info.messageId }
+    } catch (err) {
+      console.error('Email (SMTP) error:', err)
+      return { sent: false, skipped: 'smtp error' }
+    }
+  }
   const from = process.env.EMAIL_FROM || `Akibora <onboarding@resend.dev>`
   if (!key) {
     if (process.env.NODE_ENV !== 'production') console.warn(`[DEV] Email to ${to}: ${subject}\n${text}`)
-    return { sent: false, skipped: 'RESEND_API_KEY not set' }
+    return { sent: false, skipped: 'no email sender set (SMTP_USER/SMTP_PASS or RESEND_API_KEY)' }
   }
   try {
     const res = await fetch('https://api.resend.com/emails', {

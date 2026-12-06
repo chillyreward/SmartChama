@@ -25,7 +25,9 @@ export default function CookiesPage() {
     <LegalPage
       title="Cookies"
       updated="23 November 2026"
-      intro={<p>Akibora only stores what it needs to keep you signed in and remember your choices. No advertising cookies, no analytics cookies, no tracking across other sites.</p>}
+      intro={process.env.NEXT_PUBLIC_GA_ID
+        ? <p>Akibora stores what it needs to keep you signed in and remember your choices. We also use Google Analytics cookies (<code>_ga</code>, <code>_ga_*</code>) to count visits and see which pages people use, with IP addresses shortened. No advertising cookies, and nothing inside your group is sent to Google.</p>
+        : <p>Akibora only stores what it needs to keep you signed in and remember your choices. No advertising cookies, no analytics cookies, no tracking across other sites.</p>}
       sections={[
         {
           id: 'list',
